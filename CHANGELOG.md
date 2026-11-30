@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ### Fixed
 
+- A conflict in the legacy Custom Nodes Manager counts only enabled
+  nodepacks. The Nodes column counted a conflict for every node name that
+  another nodepack in the list also has, whether that nodepack is installed
+  or not. An enabled nodepack showed `N conflicts` for nodepacks that are
+  disabled or not installed, which ComfyUI does not load (#3092, #3273). A
+  conflict now counts only another enabled nodepack. An enabled nodepack
+  shows `N conflicts`, and its node list says `Conflict with enabled packs`.
+  A disabled or not installed nodepack shows `N potential conflicts` for the
+  enabled nodepacks it would conflict with, and its node list says
+  `Potential conflict if installed/enabled with`. Two nodepacks that are both
+  not enabled show nothing for each other. The Nodes Manager does not run
+  this code.
+
 - The PyTorch restore after a nodepack installs the builds that were installed
   before. When a nodepack changed torch or torchvision and the torch from
   before had no local label, Manager installed the newest releases, and
