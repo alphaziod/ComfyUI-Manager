@@ -1316,6 +1316,7 @@ export class CustomNodesManager {
 		}
 
 		const conflictsMap = {};
+		const nodesMapByPack = new Map();
 
 		// add nodes data
 		Object.keys(data).forEach(k => {
@@ -1328,9 +1329,12 @@ export class CustomNodesManager {
 					// deduped
 					const eList = Array.from(new Set(nodes));
 
-					nodeItem.nodes = eList.length;
-					const nodesMap = {};
+					const nodesMap = nodesMapByPack.get(nodeItem) || {};
+					nodesMapByPack.set(nodeItem, nodesMap);
 					eList.forEach(extName => {
+						if (nodesMap[extName]) {
+							return;
+						}
 						nodesMap[extName] = {
 							name: extName
 						};
@@ -1342,6 +1346,7 @@ export class CustomNodesManager {
 						cList.push(nodeItem.key);
 					});
 					nodeItem.nodesMap = nodesMap;
+					nodeItem.nodes = Object.keys(nodesMap).length;
 				} else {
 					// should be removed
 					// console.log("not found", k, title, nodes)
@@ -1357,22 +1362,13 @@ export class CustomNodesManager {
 			}
 			cList.forEach(key => {
 				const nodeItem = node_packs[key];
-				if(!nodeItem || !nodeItem.nodesMap) {
-					return;
-				}
 				const extItem = nodeItem.nodesMap[extName];
-				if(!extItem) {
-					return;
-				}
 				if(!extItem.conflicts) {
 					extItem.conflicts = []
 				}
 				const conflictsList = cList.filter(k => k !== key);
 				conflictsList.forEach(k => {
 					const nItem = node_packs[k];
-					if(!nItem) {
-						return;
-					}
 					extItem.conflicts.push({
 						key: k,
 						title: nItem.title, 
